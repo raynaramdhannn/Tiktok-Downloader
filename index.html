@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TikTok Downloader</title>
+
+    <!-- Fonts: Plus Jakarta Sans (display) + Poppins (body) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ["Poppins", "sans-serif"],
+              display: ["Plus Jakarta Sans", "sans-serif"],
+            },
+            colors: {
+              "brand-indigo": "#4f46e5",
+              "text-soft": "#64748b",
+              "text-main": "#0f172a",
+            },
+            animation: {
+              "fade-in-up": "fadeInUp 0.45s cubic-bezier(0.16,1,0.3,1) both",
+              "slide-down": "slideDown 0.35s cubic-bezier(0.16,1,0.3,1) both",
+              "pop-in": "popIn 0.4s cubic-bezier(0.34,1.56,0.64,1) both",
+            },
+            keyframes: {
+              fadeInUp: {
+                "0%": { opacity: "0", transform: "translateY(18px)" },
+                "100%": { opacity: "1", transform: "translateY(0)" },
+              },
+              slideDown: {
+                "0%": { opacity: "0", transform: "translateY(-10px)" },
+                "100%": { opacity: "1", transform: "translateY(0)" },
+              },
+              popIn: {
+                "0%": { opacity: "0", transform: "scale(0.92)" },
+                "100%": { opacity: "1", transform: "scale(1)" },
+              },
+            },
+          },
+        },
+      };
+    </script>
+
+    <link rel="stylesheet" href="css/style.css" />
+
+    <script src="js/main.js" defer></script>
+  </head>
+
+  <body
+    class="bg-[#f3f4f6] text-text-main font-sans min-h-screen flex flex-col items-center justify-between relative overflow-x-hidden antialiased selection:bg-brand-indigo selection:text-white"
+  >
+    <!-- Ambient background blobs -->
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+
+    <!-- ════════════ MAIN ════════════ -->
+    <main
+      class="w-full max-w-2xl px-4 py-12 md:py-20 z-10 flex flex-col gap-8 flex-1"
+    >
+      <!-- Header -->
+      <header
+        class="text-center space-y-3 mt-4 md:mt-8 animate-fade-in-up"
+        style="animation-delay: 0.05s"
+      >
+        <h1
+          class="font-display text-4xl md:text-5xl font-extrabold tracking-tight bg-gradient-to-br from-text-main to-brand-indigo text-transparent bg-clip-text leading-tight pb-1"
+        >
+          TikTok Downloader
+        </h1>
+        <p
+          class="text-text-soft text-sm md:text-base font-light max-w-md mx-auto leading-relaxed"
+        >
+          Download Tiktok videos without watermark in HD quality.<br
+            class="hidden sm:block"
+          />
+        </p>
+      </header>
+
+      <!-- Main Glass Card -->
+      <div
+        class="glass rounded-[32px] shadow-[0_24px_60px_rgba(0,0,0,0.05)] p-6 md:p-10 relative overflow-hidden animate-pop-in"
+        style="animation-delay: 0.12s"
+      >
+        <!-- Top-edge shimmer -->
+        <div
+          class="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-white to-transparent opacity-70 pointer-events-none"
+        ></div>
+
+        <!-- ── FORM ── -->
+        <form
+          id="fetch-form"
+          onsubmit="
+            event.preventDefault();
+            handleFetch();
+          "
+          class="flex flex-col sm:flex-row gap-3 relative z-10"
+        >
+          <div class="relative flex-1 group">
+            <div
+              class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-text-soft group-focus-within:text-brand-indigo transition-colors duration-300"
+            >
+              <i data-lucide="link-2" class="w-5 h-5"></i>
+            </div>
+            <input
+              id="url-input"
+              type="url"
+              placeholder="Paste TikTok URL here..."
+              autocomplete="off"
+              spellcheck="false"
+              class="url-field w-full bg-white/40 border border-white/65 rounded-2xl py-4 pl-12 pr-4 text-sm text-text-main placeholder:text-text-soft shadow-sm font-sans"
+            />
+          </div>
+          <button
+            id="fetch-btn"
+            type="submit"
+            class="btn-primary bg-gradient-to-r from-brand-indigo to-[#6366f1] text-white font-display font-semibold px-8 py-4 rounded-2xl shadow-[0_8px_22px_rgba(79,70,229,0.28)] flex items-center justify-center gap-2 whitespace-nowrap disabled:opacity-70 disabled:cursor-not-allowed disabled:!transform-none"
+          >
+            <i data-lucide="download-cloud" class="btn-icon w-5 h-5"></i>
+            <span id="fetch-btn-text">Fetch Video</span>
+          </button>
+        </form>
+
+        <!-- ── LOADING STATE ── -->
+        <div
+          id="loading-state"
+          class="hidden flex-col items-center justify-center py-10 mt-6 animate-fade-in-up"
+        >
+          <div class="relative w-12 h-12">
+            <div
+              class="absolute inset-0 border-[3.5px] border-brand-indigo/15 rounded-full"
+            ></div>
+            <div
+              class="spinner absolute inset-0 border-[3.5px] border-brand-indigo rounded-full border-t-transparent"
+            ></div>
+          </div>
+          <p
+            class="mt-4 text-brand-indigo font-medium text-sm animate-pulse flex items-center gap-2"
+          >
+            <i data-lucide="sparkles" class="w-4 h-4"></i>
+            Processing link…
+          </p>
+        </div>
+
+        <!-- ── ERROR STATE ── -->
+        <div
+          id="error-state"
+          class="hidden mt-6 bg-red-50/70 backdrop-blur border border-red-200/55 rounded-2xl p-4 animate-slide-down"
+        >
+          <div class="flex items-start gap-3 text-red-600">
+            <i
+              data-lucide="alert-circle"
+              class="w-5 h-5 flex-shrink-0 mt-0.5"
+            ></i>
+            <div>
+              <h4 class="font-semibold text-sm">Gagal Mengambil Data</h4>
+              <p id="error-msg" class="text-xs mt-1 text-red-500/80 font-light">
+                Terjadi kesalahan. Periksa URL dan coba lagi.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── RESULT STATE ── -->
+        <div
+          id="result-state"
+          class="hidden mt-8 pt-8 border-t border-white/50 animate-fade-in-up"
+        >
+          <!-- Thumbnail -->
+          <div
+            class="relative rounded-2xl overflow-hidden bg-black/5 shadow-lg group"
+          >
+            <div
+              class="absolute inset-0 shadow-[inset_0_0_28px_rgba(255,255,255,0.2)] pointer-events-none z-10 rounded-2xl"
+            ></div>
+            <img
+              id="result-thumb"
+              src=""
+              alt="Video Thumbnail"
+              class="w-full aspect-video object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+            />
+            <!-- Duration badge -->
+            <div
+              id="result-duration"
+              class="hidden absolute top-3 right-3 z-20 bg-[#0f172a]/62 backdrop-blur-md text-white text-[11px] font-medium px-2.5 py-1 rounded-lg border border-white/12"
+            >
+              0:00
+            </div>
+            <!-- Play overlay -->
+            <div class="absolute inset-0 flex items-center justify-center z-10">
+              <div
+                class="play-btn w-14 h-14 bg-white/28 backdrop-blur-md rounded-full flex items-center justify-center text-white border border-white/50 shadow-xl cursor-pointer"
+              >
+                <i
+                  data-lucide="play"
+                  class="w-6 h-6 ml-1 fill-white stroke-white"
+                ></i>
+              </div>
+            </div>
+          </div>
+
+          <!-- Video title only (no avatar/author) -->
+          <div class="mt-5">
+            <h3
+              id="result-title"
+              class="font-display font-semibold text-text-main leading-relaxed line-clamp-2 text-base"
+            >
+              Memuat judul video…
+            </h3>
+          </div>
+
+          <!-- Download status toast -->
+          <div
+            id="dl-toast"
+            class="hidden mt-4 flex items-center gap-2.5 text-xs font-medium px-4 py-2.5 rounded-xl border"
+          ></div>
+
+          <!-- Action Buttons -->
+          <div class="mt-5 flex flex-col sm:flex-row gap-3">
+            <button
+              id="btn-video"
+              onclick="
+                forceDownload(currentMedia.video, 'tiktok-video.mp4', this)
+              "
+              class="btn-primary flex-1 bg-brand-indigo text-white py-3.5 px-4 rounded-xl font-semibold text-sm shadow-[0_6px_20px_rgba(79,70,229,0.28)] flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed"
+            >
+              <i data-lucide="download" class="btn-icon w-4 h-4"></i>
+              Download Video
+            </button>
+            <button
+              id="btn-audio"
+              onclick="
+                forceDownload(currentMedia.audio, 'tiktok-audio.mp3', this)
+              "
+              class="btn-secondary flex-1 bg-white/32 border border-brand-indigo text-brand-indigo py-3.5 px-4 rounded-xl font-semibold text-sm flex items-center justify-center gap-2 backdrop-blur-sm disabled:opacity-60 disabled:cursor-not-allowed"
+            >
+              <i data-lucide="music-2" class="btn-icon w-4 h-4"></i>
+              Download Audio
+            </button>
+          </div>
+        </div>
+        <!-- /result-state -->
+      </div>
+      <!-- /main card -->
+    </main>
+
+    <!-- ════════════ FOOTER ════════════ -->
+    <footer class="w-full pb-8 z-10">
+      <p class="text-center text-xs text-text-soft font-light">
+        &copy; 2026 Rayna Ramdhan<br class="sm:hidden" />
+        <span class="hidden sm:inline"> &nbsp;|&nbsp; </span>All Rights
+        Reserved.
+      </p>
+    </footer>
+  </body>
+</html>
